@@ -1,0 +1,51 @@
+{
+  "name": "@verfi/sdk",
+  "version": "0.1.0",
+  "description": "Official Verfi TypeScript SDK — browser consent capture helpers (window.Verfi types) and server-side Tenant REST API client for TCPA consent verification.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.cjs"
+    },
+    "./browser": {
+      "types": "./dist/types/browser.d.ts",
+      "import": "./dist/esm/browser.js",
+      "require": "./dist/cjs/browser.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "verfi",
+    "tcpa",
+    "consent",
+    "consent-verification",
+    "lead-generation",
+    "proof-of-consent",
+    "sdk"
+  ],
+  "homepage": "https://verfi.io/docs/integration-guide",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Verfi-io/verfi-sdk.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
