@@ -235,7 +235,13 @@ export interface NativeProofData {
   evidenceType: "native_submission";
   source: "meta" | "tiktok";
   hasRecording: false;
-  [key: string]: unknown;
+  /** Native Instant Form proofs do not return a shareable web proof URL. */
+  proof_url?: never;
+  status?: string;
+  createdAt?: string;
+  claimedAt?: string;
+  disclosures?: unknown;
+  limitations?: unknown;
 }
 
 export interface GetProofResponse {

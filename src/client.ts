@@ -6,6 +6,8 @@ import type {
   GetProofResponse,
   ListSessionsOptions,
   ListSessionsResponse,
+  NativeProofData,
+  ProofData,
   SearchSessionOptions,
   SearchSessionResponse,
   VerfiClientOptions,
@@ -15,6 +17,14 @@ export const VERFI_API_BASE_URL = "https://api.verfi.io/tenant/v1";
 export const VERFI_STAGING_API_BASE_URL = "https://api.staging.verfi.io/api/tenant/v1";
 
 const VERFI_ID_PATTERN = /VF-[a-f0-9]{8}/i;
+const IDEMPOTENCY_KEY_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
+
+/**
+ * Type guard that narrows `GetProofResponse["data"]` to a web session `ProofData` (with `proof_url`).
+ */
+export function isWebProof(data: ProofData | NativeProofData): data is ProofData {
+  return typeof (data as ProofData).proof_url === "string";
+}
 
 /**
  * Extracts a canonical `VF-xxxxxxxx` session ID from either a raw ID or a `proof.verfi.io` URL.
@@ -138,6 +148,11 @@ export class VerfiClient {
   ): Promise<ClaimSessionResponse> {
     const verfiID = extractVerfiId(verfiIdOrUrl);
     const { idempotencyKey, ...body } = options;
+    if (idempotencyKey !== undefined && !IDEMPOTENCY_KEY_PATTERN.test(idempotencyKey)) {
+      throw new Error(
+        `Invalid idempotencyKey "${idempotencyKey}". Must be 16–128 characters matching /^[A-Za-z0-9_-]+$/ (for example, a UUID or "claim-${verfiID}-..."). Omit idempotencyKey to auto-generate a UUID.`
+      );
+    }
     const key = idempotencyKey || generateIdempotencyKey();
     return this.request<ClaimSessionResponse>("POST", `/sessions/${encodeURIComponent(verfiID)}/claim`, {
       headers: { "Idempotency-Key": key },

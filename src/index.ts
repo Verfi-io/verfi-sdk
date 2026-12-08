@@ -15,6 +15,7 @@ export {
   VerfiError,
   extractVerfiId,
   hashPiiExact,
+  isWebProof,
 } from "./client.js";
 
 export type * from "./types.js";

@@ -50,7 +50,7 @@ async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 Use your secret tenant key (`sk_...`, never exposed to the browser) to verify, claim (3-year default retention, configurable up to 5 years), and retrieve structured proof + a 24-hour tokenized shareable `proof_url` for web sessions.
 
 ```ts
-import { VerfiClient, hashPiiExact } from "@verfi/sdk";
+import { VerfiClient, hashPiiExact, isWebProof } from "@verfi/sdk";
 
 const verfi = new VerfiClient({
   apiKey: process.env.VERFI_API_KEY!, // sk_...
@@ -64,7 +64,7 @@ const [emailHash, phoneHash] = await Promise.all([
 ]);
 
 const claim = await verfi.claimSession(lead.verfiProof, {
-  idempotencyKey: lead.id, // reuse the same key on timeout retries
+  idempotencyKey: lead.id, // 16-128 chars (UUID recommended); reuse on timeout retries
   requirePII: ["email", "phone"],
   emailHash,
   phoneHash,
@@ -73,7 +73,7 @@ const claim = await verfi.claimSession(lead.verfiProof, {
 
 // Retrieve machine-readable proof + 24h tokenized share link (requires sessions:proof scope)
 const proof = await verfi.getProof(lead.verfiProof);
-if ("proof_url" in proof.data) {
+if (isWebProof(proof.data)) {
   console.log("Shareable proof URL:", proof.data.proof_url);
 }
 ```

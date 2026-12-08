@@ -10,6 +10,7 @@ import {
   getVerfiScriptUrl,
   getVerfiState,
   hashPiiExact,
+  isWebProof,
   saveVerfiSession,
 } from "../dist/esm/index.js";
 
@@ -112,4 +113,26 @@ test("CJS bundle loads cleanly via require()", () => {
   assert.equal(typeof cjs.VerfiClient, "function");
   assert.equal(typeof cjs.getVerfiScriptUrl, "function");
   assert.equal(typeof cjs.hashPiiExact, "function");
+  assert.equal(typeof cjs.isWebProof, "function");
+});
+
+test("isWebProof distinguishes web proofs from native proofs", () => {
+  assert.equal(isWebProof({ verfiID: "VF-4af0a15a", proof_url: "https://proof.verfi.io/VF-4af0a15a?token=t" }), true);
+  assert.equal(isWebProof({ verfiID: "VF-4af0a15a", evidenceType: "native_submission", source: "meta", hasRecording: false }), false);
+});
+
+test("claimSession rejects invalid or too-short idempotencyKey before network call", async () => {
+  let called = false;
+  const client = new VerfiClient({
+    apiKey: "sk_test_secret",
+    fetch: async () => {
+      called = true;
+      return new Response("{}", { status: 200 });
+    },
+  });
+  await assert.rejects(
+    () => client.claimSession("VF-4af0a15a", { idempotencyKey: "VF-4af0a15a" }),
+    /Invalid idempotencyKey.*16–128/
+  );
+  assert.equal(called, false);
 });

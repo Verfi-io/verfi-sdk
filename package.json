@@ -1,6 +1,6 @@
 {
   "name": "@verfi/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official Verfi TypeScript SDK — browser consent capture helpers (window.Verfi types) and server-side Tenant REST API client for TCPA consent verification.",
   "license": "MIT",
   "type": "module",
